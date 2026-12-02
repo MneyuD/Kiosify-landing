@@ -1,0 +1,165 @@
+/* ===== Scroll-driven story video ===== */
+.story { position: relative; height: 1400vh; background: #0b1326; z-index: 2; }
+.story-sticky {
+  --hero: 1; --hint: 1; --flash: 0; --exit: 0; --progress: 0;
+  --side: calc((100vw - 100svh * 9 / 16) / 2); /* space left/right of the video on desktop */
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: #fff;
+  background: #0b1326;
+}
+
+/* blurred backdrop drawn from the video so the sides are never empty */
+.story-bg {
+  position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover;
+  filter: blur(46px) saturate(1.25) brightness(0.62); transform: translateZ(0);
+}
+.story-sticky::before { /* darken the sides a bit more so the text pops */
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(5, 11, 24, .72), rgba(5, 11, 24, .15) 30%, rgba(5, 11, 24, .15) 70%, rgba(5, 11, 24, .72));
+}
+
+/* the 9:16 video box: "contain" on wide screens, "cover" on phones */
+.story-box {
+  position: absolute; z-index: 2; top: 0; left: 50%; height: 100%; aspect-ratio: 9 / 16;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.story-video, .story-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.story-video { background: #0b1326; }
+.story-logo { pointer-events: none; }
+.story-flash {
+  position: absolute; inset: 0; pointer-events: none; opacity: var(--flash);
+  background: radial-gradient(circle at 70% 30%, #ffffff 0%, #c9fbef 35%, #6fe8cf 70%, rgba(79, 227, 193, .6) 100%);
+}
+
+/* chips: real-text UI moments laid over the video */
+.story-chips { position: absolute; left: 0; right: 0; top: 6.5%; height: 0; z-index: 3; }
+.story-chip {
+  position: absolute; left: 50%; top: 0; display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px 10px 10px; border-radius: 16px; white-space: nowrap;
+  background: rgba(255, 255, 255, .94); color: #13233d;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .5) inset;
+  opacity: 0; transform: translate(-50%, -10px) scale(.92); filter: blur(4px);
+  transition: opacity .35s ease, transform .45s cubic-bezier(.2, .8, .2, 1.2), filter .35s;
+}
+.story-chip.on { opacity: 1; transform: translate(-50%, 0) scale(1); filter: none; }
+.story-chip-icon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 17px; font-weight: 800; color: #fff; }
+.story-chip-text { display: grid; line-height: 1.2; font-family: var(--font-ui); }
+.story-chip-text b { font-size: 15px; font-weight: 700; }
+.story-chip-text small { font-size: 12px; color: #5b6b82; }
+.tone-mint .story-chip-icon { background: #0f9f7a; }
+.tone-green .story-chip-icon { background: #16a463; }
+.tone-red .story-chip-icon { background: #e5303a; }
+.tone-amber .story-chip-icon { background: #f5b700; color: #3d2c00; }
+.tone-dark .story-chip-icon { background: #13233d; }
+
+/* hero copy + stage captions share the left column on desktop */
+.story-hero, .story-captions {
+  position: absolute; z-index: 4; top: 50%;
+  /* sit inside the left column and never overlap the video: right edge stays 48px before it */
+  width: min(440px, calc(var(--side) - 72px));
+  left: max(24px, calc(var(--side) - 440px - 48px));
+  transform: translateY(-50%);
+}
+.story-hero { opacity: var(--hero); transform: translateY(calc(-50% - (1 - var(--hero)) * 40px)); }
+.past-hero .story-hero { pointer-events: none; }
+.story-eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(190, 240, 230, .8); font-weight: 600; }
+.story-h1 { margin-top: 14px; font-size: clamp(30px, 3.6vw, 54px); line-height: 1.06; font-weight: 800; }
+.story-lead { margin-top: 16px; font-size: 17px; line-height: 1.6; color: rgba(225, 236, 250, .82); font-family: var(--font-ui); }
+.story-cta { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+.story-captions { height: 0; }
+.story-caption {
+  position: absolute; left: 0; right: 0; top: 0; transform: translateY(-40%);
+  opacity: 0; filter: blur(6px); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .7, .2, 1), filter .5s;
+}
+.story-caption.is-active { opacity: 1; filter: none; transform: translateY(-50%); }
+.story-caption-tag { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: rgba(200, 235, 255, .8); }
+.story-caption-tag em { font-style: normal; color: var(--teal); }
+.story-caption h2 { margin-top: 12px; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.12; font-weight: 800; }
+.story-caption p { margin-top: 12px; font-size: 16px; line-height: 1.65; color: rgba(225, 236, 250, .8); font-family: var(--font-ui); }
+
+/* progress rail on the right */
+.story-rail {
+  position: absolute; z-index: 4; top: 50%; transform: translateY(-50%);
+  right: max(24px, calc((100vw - 1240px) / 2));
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; justify-items: end;
+  opacity: calc(1 - var(--hero));
+}
+.story-rail li { display: flex; align-items: center; gap: 12px; flex-direction: row-reverse; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .45); transition: color .3s; }
+.story-rail li::before { content: ''; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); transition: all .35s; }
+.story-rail li.is-done { color: rgba(255, 255, 255, .7); }
+.story-rail li.is-done::before { background: rgba(79, 227, 193, .55); border-color: transparent; }
+.story-rail li.is-active { color: #fff; }
+.story-rail li.is-active::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 5px rgba(79, 227, 193, .2), 0 0 16px var(--teal); }
+
+.story-progress { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .08); }
+.story-progress i { display: block; height: 100%; width: calc(var(--progress) * 100%); background: linear-gradient(90deg, var(--teal), #8fd8ff); }
+
+.story .scroll-hint {
+  position: absolute; z-index: 4; left: 50%; bottom: 26px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .7);
+  opacity: var(--hint); pointer-events: none;
+}
+.story .scroll-hint i { width: 22px; height: 36px; border: 1.5px solid rgba(255, 255, 255, .5); border-radius: 12px; position: relative; }
+.story .scroll-hint i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--teal); animation: wheel 1.6s infinite; }
+
+.story-exit { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: #fff; opacity: var(--exit); }
+
+/* ---------- medium desktops: tighter side columns ---------- */
+@media (min-width: 1000px) and (min-aspect-ratio: 5 / 4) and (max-aspect-ratio: 3 / 2) {
+  .story-hero, .story-captions { width: calc(var(--side) - 40px); left: 20px; }
+  .story-h1 { font-size: clamp(26px, 3vw, 40px); }
+  .story-lead, .story-caption p { font-size: 14px; }
+  .story-rail li span { display: none; }
+  .story-rail { right: 16px; }
+}
+
+/*
+ * ---------- everything that is not a wide desktop: text sits at the bottom over the video ----------
+ * The video box always keeps its full height (never crops the top/bottom where the logo panel is):
+ * on phones it is wider than the screen so only the sides are trimmed; on squarish windows the
+ * blurred backdrop fills the sides.
+ */
+@media not all and (min-width: 1000px) and (min-aspect-ratio: 5 / 4) {
+  .story { height: 1150vh; }
+  .story-box { -webkit-mask-image: none; mask-image: none; }
+  .story-sticky::before { background: rgba(5, 11, 24, .35); }
+  .story-sticky::after { /* readability gradient behind the bottom text */
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 3; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(5, 11, 24, .55) 35%, rgba(5, 11, 24, .9));
+  }
+  .story-chips { top: calc(74px + 2vh); }
+  .story-hero, .story-captions { left: 16px; right: 16px; width: auto; top: auto; bottom: 28px; transform: none; }
+  .story-hero { transform: translateY(calc((1 - var(--hero)) * 30px)); bottom: 64px; }
+  .story-h1 { font-size: 30px; }
+  .story-lead { font-size: 15px; }
+  .story-captions { bottom: 30px; height: auto; min-height: 150px; }
+  .story-caption { top: auto; bottom: 0; transform: translateY(16px); }
+  .story-caption.is-active { transform: none; }
+  .story-caption h2 { font-size: 24px; }
+  .story-caption p { font-size: 14px; }
+  .story-rail { right: 10px; gap: 14px; }
+  .story-rail li span { display: none; }
+  .story .scroll-hint { bottom: 14px; gap: 0; }
+  .story .scroll-hint span { display: none; } /* just the mouse icon, so it never collides with the buttons */
+  .story .scroll-hint i { transform: scale(.8); }
+}
+
+/* ---------- 16:9 video (when available) on landscape screens: full-bleed, text over the video ---------- */
+.story-sticky.is-wide .story-bg { display: none; }
+.story-sticky.is-wide::before { background: linear-gradient(90deg, rgba(5, 11, 24, .78), rgba(5, 11, 24, .25) 45%, transparent 70%); z-index: 3; }
+.story-sticky.is-wide .story-box {
+  top: 50%; height: auto; aspect-ratio: 16 / 9; width: max(100vw, 100svh * 16 / 9);
+  transform: translate(-50%, -50%); -webkit-mask-image: none; mask-image: none;
+}
+.story-sticky.is-wide .story-hero, .story-sticky.is-wide .story-captions { left: max(24px, calc((100vw - 1240px) / 2)); width: min(460px, 40vw); }
+
+/* ---------- reduced motion: static stills ---------- */
+.story-static { position: relative; z-index: 2; background: #0b1326; color: #fff; padding: 120px 16px 80px; }
+.story-static-head { max-width: 760px; margin: 0 auto 40px; text-align: center; }
+.story-static-grid { list-style: none; padding: 0; margin: 0 auto; max-width: 1200px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.story-static-grid li { border-radius: 16px; overflow: hidden; background: #111c35; }
+.story-static-grid img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.story-static-grid span { display: block; padding: 10px 12px; font-size: 14px; font-weight: 600; }

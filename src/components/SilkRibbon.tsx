@@ -182,7 +182,7 @@ export default function SilkRibbon({ startAfterId }: { startAfterId?: string }) 
       raf = requestAnimationFrame(loop);
       const start = startAfterId ? document.getElementById(startAfterId) : null;
       const startBottom = start ? start.getBoundingClientRect().bottom : 0;
-      const show = !startAfterId || startBottom < window.innerHeight * 0.5; // after the 3D journey
+      const show = !startAfterId || startBottom < window.innerHeight * 0.5; // after the story section
       if (show !== visible) {
         visible = show;
         canvas.style.opacity = show ? '1' : '0';

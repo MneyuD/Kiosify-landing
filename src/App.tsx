@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import JourneySection from './components/JourneySection';
+import StorySection from './components/StorySection';
 import Dashboard from './components/Dashboard';
 import SilkRibbon from './components/SilkRibbon';
 import { HowItWorks, Marquee, Nav, Pricing, Signup, type PlanId } from './components/Sections';
@@ -32,10 +32,10 @@ export default function App() {
 
   return (
     <div id="top">
-      <SilkRibbon startAfterId="journey" />
+      <SilkRibbon startAfterId="story" />
       <Nav />
       <main>
-        <JourneySection />
+        <StorySection />
         <Marquee />
         <Dashboard />
         <HowItWorks />

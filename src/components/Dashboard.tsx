@@ -6,7 +6,7 @@ import { kdsBoard } from '../three/kds';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Same KDS board as the 3D journey (on time / due soon / late), rendered once to an image. */
+/** KDS board (on time / due soon / late), rendered once to an image. */
 function KdsShot() {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {

@@ -12,10 +12,10 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const onScroll = () => {
-      const j = document.getElementById('journey');
+      const j = document.getElementById('story');
       if (!j) return;
       const r = j.getBoundingClientRect();
-      // switch to the light nav as the tunnel fades to white (last ~3% of the journey)
+      // switch to the light nav as the story fades to white (last ~3% of the story)
       setDark(r.bottom - window.innerHeight > (r.height - window.innerHeight) * 0.03);
     };
     onScroll();
@@ -28,7 +28,7 @@ export function Nav() {
         <img src="/images/kiosify-logo.png" alt="Kiosify" />
       </a>
       <nav className="nav-links" onClick={() => setOpen(false)}>
-        <a href="#journey">How it flows</a>
+        <a href="#story">How it flows</a>
         <a href="#dashboard">Dashboard</a>
         <a href="#setup">Setup</a>
         <a href="#pricing">Pricing</a>
